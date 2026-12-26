@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Stormguard: Tower Defense</title>
+<style>
+  :root{--gold:#d4aa58;--gold2:#f5d58a;--ink:#17170f;--panel:#24241a;--green:#86a85c}
+  *{box-sizing:border-box} html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10120d;color:#eee;font-family:Georgia,"Times New Roman",serif}
+  body:after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #080a07;background:linear-gradient(90deg,rgba(0,0,0,.12),transparent 50%,rgba(0,0,0,.12))}
+  #game{position:fixed;inset:0;display:flex;flex-direction:column}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  #topbar{height:78px;flex:none;display:flex;align-items:center;gap:22px;padding:8px 18px;background:linear-gradient(#343529,#1b1c15 65%,#11120e);border-bottom:3px solid #0b0c09;box-shadow:0 4px 14px #090a07}
+  .brand{width:190px;display:flex;align-items:center;gap:10px;border-right:1px solid #55543f;padding-right:18px}
+  .crest{width:50px;height:58px;background:linear-gradient(135deg,#9e6e35,#e0be72 45%,#76502c);clip-path:polygon(50% 0,93% 18%,84% 78%,50% 100%,16% 78%,7% 18%);display:grid;place-items:center;filter:drop-shadow(0 3px 2px #000)}
+  .crest:before{content:"♞";font-size:34px;color:#e7d69a;text-shadow:0 2px #4a3a20}
+  .brand b{font-size:16px;line-height:.9;letter-spacing:1px;text-transform:uppercase;color:var(--gold2)}
+  .stat{min-width:100px;text-align:center;border-left:1px solid #4c4c3c;padding-left:18px}.stat:first-of-type{border-left:0}.stat label{display:block;color:#aaa68e;font-size:11px;text-transform:uppercase;letter-spacing:2px}.stat strong{display:block;font-size:23px;color:#f3df9f;text-shadow:0 2px #000}.stat strong span{color:#b9bb91;font-size:13px}
+  #waveBtn{margin-left:auto;min-width:145px;height:54px;border:2px solid #9a7b44;border-radius:3px;color:#f4df9d;background:linear-gradient(#4d5233,#25291c);font-family:inherit;font-weight:bold;letter-spacing:1px;text-transform:uppercase;box-shadow:inset 0 0 12px #171912,0 3px 5px #050606;cursor:pointer}.start{animation:pulse 1.2s infinite}@keyframes pulse{50%{filter:brightness(1.25);box-shadow:0 0 14px #bb9a50}}
+  #bottom{position:absolute;left:0;right:0;bottom:0;height:118px;display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(transparent,#151610 16%,#23251a);border-top:2px solid #77704d}
+  .towercard{width:152px;height:96px;position:relative;display:flex;align-items:center;gap:8px;padding:7px;border:1px solid #77704d;border-radius:4px;background:linear-gradient(135deg,#383a2b,#1d2017);cursor:pointer;box-shadow:0 4px 8px #0a0b08,inset 0 0 10px #15170f}.towercard.selected{border-color:#efcd75;box-shadow:0 0 12px #b18b43,inset 0 0 10px #25291b}.towercard.disabled{filter:grayscale(.8);opacity:.55}.towericon{width:48px;height:58px;display:grid;place-items:center;font-size:31px;border:1px solid #5d6047;background:radial-gradient(circle,#70734f,#353829);clip-path:polygon(15% 8%,85% 8%,100% 100%,0 100%)}
+  .towerinfo{flex:1}.towerinfo b{display:block;font-size:13px;text-transform:uppercase;color:#eadca8}.towerinfo small{display:block;color:#aeb09c;font-family:Arial;font-size:10px;margin:3px 0}.cost{color:#f1cd72;font-size:13px;font-weight:bold}.key{position:absolute;right:5px;bottom:3px;font-family:Arial;font-size:9px;color:#999}
+  #pauseBtn{margin-left:auto;width:48px;height:48px;border:1px solid #77704d;color:#ddd;background:#24271b;border-radius:50%;font-size:18px;cursor:pointer}
+  #canvasWrap{position:absolute;left:0;right:0;top:78px;bottom:118px}.boardcanvas{width:100%;height:100%}
+  #toast{position:absolute;left:50%;top:92px;transform:translateX(-50%) translateY(-20px);padding:8px 18px;border:1px solid #76633c;background:#222419dd;color:#eddaa1;opacity:0;transition:.25s;pointer-events:none;z-index:5}.toastshow{opacity:1!important;transform:translateX(-50%)!important}
+  #overlay{position:absolute;inset:78px 0 118px;display:none;place-items:center;background:#10120d88;z-index:4}.panel{width:min(420px,80vw);padding:28px;text-align:center;border:3px solid #75613e;background:linear-gradient(135deg,#34382a,#191b14);box-shadow:0 12px 40px #000}.panel h1{color:#f0d58e;text-transform:uppercase;margin:0 0 8px}.panel p{color:#bbbca8}.panel button{height:48px;padding:0 30px;border:1px solid #ad9460;background:#484a31;color:#f2dfa5;font-family:inherit;font-weight:bold;cursor:pointer}
+  @media(max-width:800px){.brand{width:55px}.brand b{display:none}.stat{min-width:70px;padding-left:8px}.stat strong{font-size:18px}#topbar{height:68px;padding:5px 8px;gap:7px}#waveBtn{min-width:92px;height:48px;font-size:11px}.towercard{width:118px}.towerinfo b{font-size:11px}.towericon{width:42px}.crest{width:44px;height:52px}#canvasWrap{top:68px;bottom:108px}#bottom{height:108px}.towercard{height:88px}#overlay{inset:68px 0 108px}}
+  @media(max-width:530px){.stat:nth-of-type(3){display:none}.towercard{width:33.3%;min-width:0}.towericon{width:36px;height:50px;font-size:24px}.towerinfo small{display:none}.towerinfo b{font-size:9px}.brand{display:none}.stat{min-width:62px}#pauseBtn{width:40px;height:40px}}
+</style>
+</head>
+<body>
+<div id="game"><div id="topbar"><div class="brand"><div class="crest"></div><b>Stormguard<br>Defence</b></div><div class="stat"><label>Gold</label><strong id="gold">450</strong></div><div class="stat"><label>Lives</label><strong id="lives">20</strong></div><div class="stat"><label>Wave</label><strong id="wave">0 <span>/ 12</span></strong></div><button id="waveBtn" class="start">Begin Wave</button></div>
+<div id="canvasWrap"><canvas id="canvas"></canvas><div id="toast"></div><div id="overlay"><div class="panel"><h1 id="overTitle">Victory</h1><p id="overText">The valley is safe.</p><button id="restart">Defend Again</button></div></div></div>
+<div id="bottom"><div class="towercard" data-type="archer"><div class="towericon">🏹</div><div class="towerinfo"><b>Ranger</b><small>Fast · 1 damage</small><div class="cost">◆ 80</div></div><span class="key">1</span></div><div class="towercard" data-type="mage"><div class="towericon">🔮</div><div class="towerinfo"><b>Spellweaver</b><small>Arcane splash</small><div class="cost">◆ 140</div></div><span class="key">2</span></div><div class="towercard" data-type="cannon"><div class="towericon">🛡️</div><div class="towerinfo"><b>Dwarven Bolt</b><small>Heavy · slow</small><div class="cost">◆ 220</div></div><span class="key">3</span></div><button id="pauseBtn">Ⅱ</button></div></div>
+<script src="game.js"></script>
+</body></html>
